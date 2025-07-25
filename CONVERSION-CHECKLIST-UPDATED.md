@@ -17,32 +17,32 @@ Convert the Google Calendar MCP server to accept external Google OAuth tokens wh
 ## Phase 1: Token Injection (Preserve MCP Interface)
 
 ### 1. HTTP Transport Token Handling
-- [ ] **Modify existing** `HttpTransportHandler` in `src/transports/http.ts` (don't create new class)
-- [ ] Add `extractGoogleToken()` method to parse `Authorization: Bearer <token>` from requests
-- [ ] Add lightweight token validation (call Google API to verify token works)
-- [ ] **Preserve all existing MCP endpoints**:
-  - [ ] `GET /health` (no auth needed)
-  - [ ] `POST /` with `method: "initialize"` (no auth needed)
-  - [ ] `POST /` with `method: "tools/list"` (no auth needed)
-  - [ ] `POST /` with `method: "tools/call"` (requires auth)
-- [ ] Update CORS headers to allow `Authorization` header
+- [x] **Modify existing** `HttpTransportHandler` in `src/transports/http.ts` (don't create new class)
+- [x] Add `extractGoogleToken()` method to parse `Authorization: Bearer <token>` from requests
+- [x] Add lightweight token validation (call Google API to verify token works)
+- [x] **Preserve all existing MCP endpoints**:
+  - [x] `GET /health` (no auth needed)
+  - [x] `POST /` with `method: "initialize"` (no auth needed)
+  - [x] `POST /` with `method: "tools/list"` (no auth needed)
+  - [x] `POST /` with `method: "tools/call"` (requires auth)
+- [x] Update CORS headers to allow `Authorization` header
 
 ### 2. Server Configuration for External Auth
-- [ ] Add environment variables for token validation:
-  - [ ] `GOOGLE_CLIENT_ID` - For validating tokens
-  - [ ] `GOOGLE_CLIENT_SECRET` - For validating tokens
-  - [ ] `MCP_AUTH_MODE=external` - Enable external token mode
-- [ ] **Keep existing stdio configuration unchanged** (backward compatibility)
-- [ ] Update `TransportConfig` to support external auth mode
+- [x] Add environment variables for token validation:
+  - [x] `GOOGLE_CLIENT_ID` - For validating tokens
+  - [x] `GOOGLE_CLIENT_SECRET` - For validating tokens
+  - [x] `MCP_AUTH_MODE=external` - Enable external token mode
+- [x] **Keep existing stdio configuration unchanged** (backward compatibility)
+- [x] Update `TransportConfig` to support external auth mode
 
 ### 3. Per-Request OAuth2Client Creation
-- [ ] Modify `executeWithHandler()` in `src/server.ts` to:
-  - [ ] Extract token from HTTP request (when in external mode)
-  - [ ] Create OAuth2Client with extracted token for this request only
-  - [ ] Pass OAuth2Client to tool handler (existing pattern)
-- [ ] **Keep existing tool registration completely unchanged**
-- [ ] Add proper error handling for missing/invalid tokens
-- [ ] **Ensure tool discovery works without auth**: `tools/list` should not require tokens
+- [x] Modify `executeWithHandler()` in `src/server.ts` to:
+  - [x] Extract token from HTTP request (when in external mode)
+  - [x] Create OAuth2Client with extracted token for this request only
+  - [x] Pass OAuth2Client to tool handler (existing pattern)
+- [x] **Keep existing tool registration completely unchanged**
+- [x] Add proper error handling for missing/invalid tokens
+- [x] **Ensure tool discovery works without auth**: `tools/list` should not require tokens
 
 ---
 
