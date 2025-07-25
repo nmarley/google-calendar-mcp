@@ -172,6 +172,14 @@ Along with the normal capabilities you would expect for a calendar integration y
 - `GOOGLE_OAUTH_CREDENTIALS` - Path to OAuth credentials file
 - `GOOGLE_CALENDAR_MCP_TOKEN_PATH` - Custom token storage location (optional)
 
+**External Authentication Mode (for web applications):**
+- `TRANSPORT=http` - Enable HTTP transport mode
+- `MCP_AUTH_MODE=external` - Enable external token mode (bypasses internal auth)
+- `GOOGLE_CLIENT_ID` - Google OAuth client ID for token validation
+- `GOOGLE_CLIENT_SECRET` - Google OAuth client secret for token validation
+- `PORT=3000` - HTTP server port (optional, default: 3000)
+- `HOST=127.0.0.1` - HTTP server host (optional, default: 127.0.0.1)
+
 **Claude Desktop Config Location:**
 - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
 - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
