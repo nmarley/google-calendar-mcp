@@ -2,6 +2,7 @@ export interface TransportConfig {
     type: 'stdio' | 'http';
     port?: number;
     host?: string;
+    externalAuth?: boolean;
 }
 
 export interface ServerConfig {
@@ -18,6 +19,7 @@ export function parseArgs(args: string[]): ServerConfig {
                 ? Number.parseInt(process.env.PORT, 10)
                 : 3000,
             host: process.env.HOST || '127.0.0.1',
+            externalAuth: process.env.MCP_AUTH_MODE === 'external',
         },
         debug: process.env.DEBUG === 'true' || false,
     };
@@ -60,6 +62,9 @@ Environment Variables:
   PORT                   Port for HTTP transport
   HOST                   Host for HTTP transport
   DEBUG                  Enable debug logging (true/false)
+  MCP_AUTH_MODE          Authentication mode: external (for token passthrough)
+  GOOGLE_CLIENT_ID       Google OAuth client ID (for external auth)
+  GOOGLE_CLIENT_SECRET   Google OAuth client secret (for external auth)
 
 Examples:
   node build/index.js                              # stdio (local use)

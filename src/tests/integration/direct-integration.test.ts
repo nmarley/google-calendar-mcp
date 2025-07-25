@@ -1188,10 +1188,9 @@ describe('Google Calendar MCP - Direct Integration Tests', () => {
           
           testFactory.endTimer('list-events-multiple-calendars', startTime, true);
           expect(TestDataFactory.validateEventResponse(result)).toBe(true);
-        } catch (error) {
+        } catch (error) 
           testFactory.endTimer('list-events-multiple-calendars', startTime, false, String(error));
           throw error;
-        }
       });
     });
 

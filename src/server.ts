@@ -14,6 +14,7 @@ import {
     HttpTransportConfig,
     HttpTransportHandler,
 } from './transports/http.js';
+import { getCurrentRequestContext } from './transports/http.js';
 // Import transport handlers
 import { StdioTransportHandler } from './transports/stdio.js';
 
@@ -36,10 +37,17 @@ export class GoogleCalendarMcpServer {
     }
 
     async initialize(): Promise<void> {
-        // 1. Initialize Authentication (but don't block on it)
-        this.oauth2Client = await initializeOAuth2Client();
-        this.tokenManager = new TokenManager(this.oauth2Client);
-        this.authServer = new AuthServer(this.oauth2Client);
+        // 1. Initialize Authentication (skip in external auth mode)
+        if (
+            !(
+                this.config.transport.type === 'http' &&
+                this.config.transport.externalAuth
+            )
+        ) {
+            this.oauth2Client = await initializeOAuth2Client();
+            this.tokenManager = new TokenManager(this.oauth2Client);
+            this.authServer = new AuthServer(this.oauth2Client);
+        }
 
         // 2. Handle startup authentication based on transport type
         await this.handleStartupAuthentication();
@@ -54,6 +62,17 @@ export class GoogleCalendarMcpServer {
     private async handleStartupAuthentication(): Promise<void> {
         // Skip authentication in test environment
         if (process.env.NODE_ENV === 'test') {
+            return;
+        }
+
+        // Skip internal authentication for external auth mode
+        if (
+            this.config.transport.type === 'http' &&
+            this.config.transport.externalAuth
+        ) {
+            process.stderr.write(
+                'External authentication mode enabled. Tokens will be provided via Authorization header.\n',
+            );
             return;
         }
 
@@ -79,7 +98,7 @@ export class GoogleCalendarMcpServer {
                 );
             }
         } else {
-            // For HTTP mode, check for tokens but don't block startup
+            // For HTTP mode with internal auth, check for tokens but don't block startup
             const hasValidTokens =
                 await this.tokenManager.validateTokens(accountMode);
             if (!hasValidTokens) {
@@ -105,6 +124,14 @@ export class GoogleCalendarMcpServer {
     }
 
     private async ensureAuthenticated(): Promise<void> {
+        // Skip authentication check for external auth mode
+        if (
+            this.config.transport.type === 'http' &&
+            this.config.transport.externalAuth
+        ) {
+            return;
+        }
+
         // Check if we already have valid tokens
         if (await this.tokenManager.validateTokens()) {
             return;
@@ -146,6 +173,22 @@ export class GoogleCalendarMcpServer {
         handler: any,
         args: any,
     ): Promise<{ content: Array<{ type: 'text'; text: string }> }> {
+        // For external auth mode in HTTP, try to get OAuth2Client from AsyncLocalStorage
+        if (
+            this.config.transport.type === 'http' &&
+            this.config.transport.externalAuth
+        ) {
+            const requestContext = getCurrentRequestContext();
+            if (requestContext?.oauth2Client) {
+                const result = await handler.runTool(
+                    args,
+                    requestContext.oauth2Client,
+                );
+                return result;
+            }
+        }
+
+        // For stdio mode or internal auth, use the server's OAuth2Client
         await this.ensureAuthenticated();
         const result = await handler.runTool(args, this.oauth2Client);
         return result;
@@ -163,6 +206,9 @@ export class GoogleCalendarMcpServer {
                 const httpConfig: HttpTransportConfig = {
                     port: this.config.transport.port,
                     host: this.config.transport.host,
+                    externalAuth: this.config.transport.externalAuth,
+                    googleClientId: process.env.GOOGLE_CLIENT_ID,
+                    googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
                 };
                 const httpHandler = new HttpTransportHandler(
                     this.server,

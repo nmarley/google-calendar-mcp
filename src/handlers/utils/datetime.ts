@@ -32,42 +32,40 @@ export function convertToRFC3339(
     if (hasTimezoneInDatetime(datetime)) {
         // Already has timezone, use as-is
         return datetime;
-    } else {
-        // Timezone-naive, interpret as local time in fallbackTimezone and convert to UTC
-        try {
-            // Parse the datetime components
-            const match = datetime.match(
-                /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})$/,
-            );
-            if (!match) {
-                throw new Error('Invalid datetime format');
-            }
-
-            const [, year, month, day, hour, minute, second] =
-                match.map(Number);
-
-            // Create a temporary date in UTC to get the baseline
-            const utcDate = new Date(
-                Date.UTC(year, month - 1, day, hour, minute, second),
-            );
-
-            // Find what UTC time corresponds to the desired local time in the target timezone
-            // We do this by binary search approach or by using the timezone offset
-            const targetDate = convertLocalTimeToUTC(
-                year,
-                month - 1,
-                day,
-                hour,
-                minute,
-                second,
-                fallbackTimezone,
-            );
-
-            return targetDate.toISOString().replace(/\.000Z$/, 'Z');
-        } catch (error) {
-            // Fallback: if timezone conversion fails, append Z for UTC
-            return datetime + 'Z';
+    }
+    // Timezone-naive, interpret as local time in fallbackTimezone and convert to UTC
+    try {
+        // Parse the datetime components
+        const match = datetime.match(
+            /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})$/,
+        );
+        if (!match) {
+            throw new Error('Invalid datetime format');
         }
+
+        const [, year, month, day, hour, minute, second] = match.map(Number);
+
+        // Create a temporary date in UTC to get the baseline
+        const utcDate = new Date(
+            Date.UTC(year, month - 1, day, hour, minute, second),
+        );
+
+        // Find what UTC time corresponds to the desired local time in the target timezone
+        // We do this by binary search approach or by using the timezone offset
+        const targetDate = convertLocalTimeToUTC(
+            year,
+            month - 1,
+            day,
+            hour,
+            minute,
+            second,
+            fallbackTimezone,
+        );
+
+        return targetDate.toISOString().replace(/\.000Z$/, 'Z');
+    } catch (error) {
+        // Fallback: if timezone conversion fails, append Z for UTC
+        return `${datetime}Z`;
     }
     // Timezone-naive, convert to timezone-aware format
     try {
@@ -127,7 +125,7 @@ function convertLocalTimeToUTC(
 ): Date {
     // Create a date that we'll use to find the correct UTC time
     // Start with the assumption that it's in UTC
-    let testDate = new Date(Date.UTC(year, month, day, hour, minute, second));
+    const testDate = new Date(Date.UTC(year, month, day, hour, minute, second));
 
     // Get what this UTC time looks like in the target timezone
     const options: Intl.DateTimeFormatOptions = {
