@@ -67,48 +67,6 @@ export function convertToRFC3339(
         // Fallback: if timezone conversion fails, append Z for UTC
         return `${datetime}Z`;
     }
-    // Timezone-naive, convert to timezone-aware format
-    try {
-        const date = new Date(datetime);
-        // Use Intl.DateTimeFormat to convert to the target timezone
-        const options: Intl.DateTimeFormatOptions = {
-            timeZone: fallbackTimezone,
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            timeZoneName: 'longOffset',
-        };
-
-        const formatter = new Intl.DateTimeFormat('sv-SE', options);
-        const parts = formatter.formatToParts(date);
-
-        // Extract parts
-        const year = parts.find((p) => p.type === 'year')?.value;
-        const month = parts.find((p) => p.type === 'month')?.value;
-        const day = parts.find((p) => p.type === 'day')?.value;
-        const hour = parts.find((p) => p.type === 'hour')?.value;
-        const minute = parts.find((p) => p.type === 'minute')?.value;
-        const second = parts.find((p) => p.type === 'second')?.value;
-        const timeZoneName = parts.find(
-            (p) => p.type === 'timeZoneName',
-        )?.value;
-
-        if (year && month && day && hour && minute && second && timeZoneName) {
-            // Convert timezone name to offset format (e.g., "GMT-08:00" to "-08:00")
-            const offsetMatch = timeZoneName.match(/GMT([+-]\d{2}:\d{2})/);
-            const offset = offsetMatch ? offsetMatch[1] : 'Z';
-            return `${year}-${month}-${day}T${hour}:${minute}:${second}${offset}`;
-        }
-    } catch (error) {
-        // Fallback: if timezone conversion fails, append Z for UTC
-        return `${datetime}Z`;
-    }
-
-    // Fallback: append Z for UTC
-    return `${datetime}Z`;
 }
 
 /**

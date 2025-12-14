@@ -176,7 +176,9 @@ export class HttpTransportHandler {
                 req.url === '/'
             ) {
                 let body = '';
-                req.on('data', (chunk) => (body += chunk));
+                req.on('data', (chunk) => {
+                    body += chunk;
+                });
                 await new Promise((resolve) => req.on('end', resolve));
 
                 try {

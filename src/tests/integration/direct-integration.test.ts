@@ -1657,5 +1657,12 @@ describe('Google Calendar MCP - Direct Integration Tests', () => {
             sendUpdates: SEND_UPDATES
           }
         });
-    }
+        
+        testFactory.endTimer('delete-event', deleteStartTime, true);
+      } catch (error) {
+        testFactory.endTimer('delete-event', deleteStartTime, false, String(error));
+        throw error;
+      }
+    });
+  });
 });

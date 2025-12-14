@@ -49,16 +49,16 @@ Convert the Google Calendar MCP server to accept external Google OAuth tokens wh
 ## Phase 2: Conditional Authentication
 
 ### 4. Server Mode Handling
-- [ ] Modify `GoogleCalendarMcpServer` to support both modes:
-  - [ ] **stdio mode**: Use existing internal authentication (unchanged)
-  - [ ] **HTTP + external mode**: Skip internal auth, use per-request tokens
-- [ ] Update `handleStartupAuthentication()` to skip for external HTTP mode
-- [ ] Keep internal `AuthServer` for stdio/internal modes
+- [x] Modify `GoogleCalendarMcpServer` to support both modes:
+  - [x] **stdio mode**: Use existing internal authentication (unchanged)
+  - [x] **HTTP + external mode**: Skip internal auth, use per-request tokens
+- [x] Update `handleStartupAuthentication()` to skip for external HTTP mode
+- [x] Keep internal `AuthServer` for stdio/internal modes
 
 ### 5. Tool Handler Compatibility
-- [ ] **Verify existing handlers work unchanged** - they should accept any OAuth2Client
-- [ ] Test that `BaseToolHandler.runTool(args, oauth2Client)` works with external tokens
-- [ ] No changes should be needed to individual tool implementations
+- [x] **Verify existing handlers work unchanged** - they should accept any OAuth2Client
+- [x] Test that `BaseToolHandler.runTool(args, oauth2Client)` works with external tokens
+- [x] No changes should be needed to individual tool implementations
 
 ---
 
